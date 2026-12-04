@@ -1,0 +1,300 @@
+{
+  "dataset": {
+    "rows": 101766,
+    "columns": 50,
+    "unique_patients": 71518,
+    "missing_values_total": 192849,
+    "missing_columns": {
+      "race": 2273,
+      "weight": 98569,
+      "payer_code": 40256,
+      "medical_specialty": 49949,
+      "diag_1": 21,
+      "diag_2": 358,
+      "diag_3": 1423
+    },
+    "raw_target_counts": {
+      "NO": 54864,
+      ">30": 35545,
+      "<30": 11357
+    }
+  },
+  "cohort_filter": {
+    "original_encounters": 101766,
+    "excluded_expired_encounters": 1652,
+    "excluded_expired_ids": [
+      "11",
+      "19",
+      "20",
+      "21"
+    ],
+    "eligible_encounters": 100114,
+    "eligible_unique_patients": 70439
+  },
+  "split": {
+    "strategy": "StratifiedGroupKFold (n_splits=5, grouped by patient_nbr)",
+    "train_size": 80090,
+    "test_size": 20024,
+    "train_unique_patients": 56417,
+    "test_unique_patients": 14022,
+    "patient_overlap_count": 0,
+    "train_positive_rate": 0.11343488575352728,
+    "test_positive_rate": 0.11346384338793448,
+    "positive_class_count": 11357,
+    "negative_class_count": 88757,
+    "random_state": 42
+  },
+  "features": {
+    "numeric": [
+      "time_in_hospital",
+      "num_lab_procedures",
+      "num_procedures",
+      "num_medications",
+      "number_outpatient",
+      "number_emergency",
+      "number_inpatient",
+      "number_diagnoses"
+    ],
+    "categorical": [
+      "race",
+      "gender",
+      "age",
+      "admission_type_id",
+      "discharge_disposition_id",
+      "admission_source_id",
+      "max_glu_serum",
+      "A1Cresult",
+      "insulin",
+      "metformin",
+      "change",
+      "diabetesMed"
+    ]
+  },
+  "models": [
+    {
+      "model_name": "Logistic Regression",
+      "accuracy": 0.670994806232521,
+      "precision": 0.17963182897862232,
+      "recall": 0.5325704225352113,
+      "f1_score": 0.26865008880994673,
+      "roc_auc": 0.6581342600159317,
+      "confusion_matrix": [
+        [
+          12226,
+          5526
+        ],
+        [
+          1062,
+          1210
+        ]
+      ],
+      "classification_report": "                        precision    recall  f1-score   support\n\nNot Readmitted <30 (0)     0.9201    0.6887    0.7878     17752\n    Readmitted <30 (1)     0.1796    0.5326    0.2687      2272\n\n              accuracy                         0.6710     20024\n             macro avg     0.5499    0.6106    0.5282     20024\n          weighted avg     0.8361    0.6710    0.7289     20024\n"
+    },
+    {
+      "model_name": "Random Forest",
+      "accuracy": 0.693917299240911,
+      "precision": 0.18880103275778604,
+      "recall": 0.5149647887323944,
+      "f1_score": 0.2763018065887354,
+      "roc_auc": 0.6601847877485734,
+      "confusion_matrix": [
+        [
+          12725,
+          5027
+        ],
+        [
+          1102,
+          1170
+        ]
+      ],
+      "classification_report": "                        precision    recall  f1-score   support\n\nNot Readmitted <30 (0)     0.9203    0.7168    0.8059     17752\n    Readmitted <30 (1)     0.1888    0.5150    0.2763      2272\n\n              accuracy                         0.6939     20024\n             macro avg     0.5546    0.6159    0.5411     20024\n          weighted avg     0.8373    0.6939    0.7458     20024\n"
+    }
+  ],
+  "selected_model": "Random Forest",
+  "top_features": [
+    {
+      "rank": 1,
+      "raw_feature": "num__number_inpatient",
+      "display_name": "number_inpatient",
+      "base_feature": "number_inpatient",
+      "importance": 0.21216166386115776,
+      "explanation": "Number of inpatient hospital visits in the preceding year; repeated prior admissions strongly indicate chronic instability and higher 30-day readmission risk."
+    },
+    {
+      "rank": 2,
+      "raw_feature": "num__num_medications",
+      "display_name": "num_medications",
+      "base_feature": "num_medications",
+      "importance": 0.06507950792832283,
+      "explanation": "Total distinct medications administered during the stay; higher counts reflect clinical complexity and greater risk of post-discharge regimen confusion or adverse events."
+    },
+    {
+      "rank": 3,
+      "raw_feature": "cat__discharge_disposition_id_1",
+      "display_name": "discharge_disposition_id=1 (Discharged to home)",
+      "base_feature": "discharge_disposition_id",
+      "importance": 0.06491494405011021,
+      "explanation": "Where the patient was discharged (e.g., home, skilled nursing facility, rehabilitation, or home health service), which strongly shapes post-discharge recovery support."
+    },
+    {
+      "rank": 4,
+      "raw_feature": "num__num_lab_procedures",
+      "display_name": "num_lab_procedures",
+      "base_feature": "num_lab_procedures",
+      "importance": 0.06437492741698934,
+      "explanation": "Number of laboratory tests performed during the hospital encounter, serving as a proxy for diagnostic workup intensity and illness acuity."
+    },
+    {
+      "rank": 5,
+      "raw_feature": "num__time_in_hospital",
+      "display_name": "time_in_hospital",
+      "base_feature": "time_in_hospital",
+      "importance": 0.05510915601860906,
+      "explanation": "Length of hospital stay in days; longer stays generally reflect more severe acute illness or slower clinical stabilization."
+    },
+    {
+      "rank": 6,
+      "raw_feature": "num__number_diagnoses",
+      "display_name": "number_diagnoses",
+      "base_feature": "number_diagnoses",
+      "importance": 0.05025398530949301,
+      "explanation": "Number of diagnoses documented for the encounter; multimorbidity increases post-discharge vulnerability."
+    },
+    {
+      "rank": 7,
+      "raw_feature": "num__number_emergency",
+      "display_name": "number_emergency",
+      "base_feature": "number_emergency",
+      "importance": 0.04492411886523599,
+      "explanation": "Number of emergency department visits in the preceding year, capturing acute care utilization patterns."
+    },
+    {
+      "rank": 8,
+      "raw_feature": "cat__discharge_disposition_id_22",
+      "display_name": "discharge_disposition_id=22 (Discharged/transferred to another r...)",
+      "base_feature": "discharge_disposition_id",
+      "importance": 0.03632192545267866,
+      "explanation": "Where the patient was discharged (e.g., home, skilled nursing facility, rehabilitation, or home health service), which strongly shapes post-discharge recovery support."
+    },
+    {
+      "rank": 9,
+      "raw_feature": "num__num_procedures",
+      "display_name": "num_procedures",
+      "base_feature": "num_procedures",
+      "importance": 0.03080289632485713,
+      "explanation": "Number of non-laboratory clinical procedures performed during the encounter."
+    },
+    {
+      "rank": 10,
+      "raw_feature": "num__number_outpatient",
+      "display_name": "number_outpatient",
+      "base_feature": "number_outpatient",
+      "importance": 0.023993015484744896,
+      "explanation": "Number of outpatient visits in the preceding year, reflecting ongoing ambulatory care engagement."
+    }
+  ],
+  "calibration": [
+    {
+      "model_label": "Logistic Regression (Balanced, Raw)",
+      "brier_score": 0.22641979144948066,
+      "baseline_brier": 0.10058979963157276,
+      "ece": 0.35393931337608375,
+      "mean_predicted_prob": 0.46740315676401817,
+      "observed_positive_rate": 0.11346384338793448,
+      "roc_auc": 0.6581342600159317,
+      "is_well_calibrated": false,
+      "prob_true_bins": [
+        0.0454318522216675,
+        0.06143856143856144,
+        0.07442557442557443,
+        0.07538691962056915,
+        0.08541458541458541,
+        0.1008991008991009,
+        0.13379930104842735,
+        0.13736263736263737,
+        0.16283716283716285,
+        0.25761357963055415
+      ],
+      "prob_pred_bins": [
+        0.29638959756276567,
+        0.3475191929080979,
+        0.3768845338665856,
+        0.40285685797697335,
+        0.430091162145006,
+        0.460360511817331,
+        0.4952162452492944,
+        0.53572783900261,
+        0.5952571482060811,
+        0.7336992334972305
+      ]
+    },
+    {
+      "model_label": "Random Forest (Balanced, Raw)",
+      "brier_score": 0.21096588210355444,
+      "baseline_brier": 0.10058979963157276,
+      "ece": 0.33544271861916275,
+      "mean_predicted_prob": 0.4489065620070974,
+      "observed_positive_rate": 0.11346384338793448,
+      "roc_auc": 0.6601847877485734,
+      "is_well_calibrated": false,
+      "prob_true_bins": [
+        0.046929605591612585,
+        0.06243756243756244,
+        0.06793206793206794,
+        0.0798801797304044,
+        0.07842157842157842,
+        0.0964035964035964,
+        0.1308037943085372,
+        0.15234765234765235,
+        0.16933066933066934,
+        0.25012481278082876
+      ],
+      "prob_pred_bins": [
+        0.2960987033617849,
+        0.34680884787064953,
+        0.3776652394941411,
+        0.4052018997453711,
+        0.43116679577104894,
+        0.45872158438259586,
+        0.4883446778546138,
+        0.5177518955011968,
+        0.5526391537963868,
+        0.6146624858702044
+      ]
+    },
+    {
+      "model_label": "Random Forest (Platt Calibrated)",
+      "brier_score": 0.09686342410029593,
+      "baseline_brier": 0.10058979963157276,
+      "ece": 0.005429850572547363,
+      "mean_predicted_prob": 0.11312615533751129,
+      "observed_positive_rate": 0.11346384338793448,
+      "roc_auc": 0.6601013563637345,
+      "is_well_calibrated": true,
+      "prob_true_bins": [
+        0.04593110334498253,
+        0.056943056943056944,
+        0.07342657342657342,
+        0.07788317523714429,
+        0.08041958041958042,
+        0.1028971028971029,
+        0.12830753869196207,
+        0.15234765234765235,
+        0.16883116883116883,
+        0.2476285571642536
+      ],
+      "prob_pred_bins": [
+        0.04219983378438128,
+        0.056510261734323906,
+        0.0678434637042012,
+        0.07963813927062652,
+        0.09256130488597361,
+        0.10782724504026044,
+        0.12566848575307885,
+        0.14696967242741918,
+        0.17546936126879217,
+        0.23655802134082174
+      ]
+    }
+  ]
+}

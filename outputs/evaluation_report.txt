@@ -1,0 +1,84 @@
+============================================================================
+PATIENT READMISSION RISK PREDICTOR - MODEL EVALUATION REPORT
+MediCare Insights Solutions
+============================================================================
+
+1. DATASET SUMMARY, EXPIRED-DISCHARGE FILTERING & LEAKAGE CHECK
+   Raw Encounters Loaded      : 101,766
+   Excluded Expired Encounters: 1,652 (discharge_disposition_id in ['11', '19', '20', '21']; 0% readmission possible)
+   Eligible Live Discharges   : 100,114 (70,439 unique patients)
+   Original Columns           : 50
+   Split Strategy             : StratifiedGroupKFold (n_splits=5, grouped by patient_nbr)
+   Training Set               : 80,090 encounters (56,417 unique patients, pos rate 0.1134)
+   Testing Set                : 20,024 encounters (14,022 unique patients, pos rate 0.1135)
+   Train/Test Patient Overlap : 0 patients (Verified 0 leakage)
+   Target Positive (<30)      : 11,357 (11.34%)
+   Target Negative (>30/NO)   : 88,757 (88.66%)
+
+2. FEATURES USED IN PIPELINE (20 Features; IDs & High-Missingness Columns Excluded)
+   Numeric (8)    : time_in_hospital, num_lab_procedures, num_procedures, num_medications, number_outpatient, number_emergency, number_inpatient, number_diagnoses
+   Categorical (12): race, gender, age, admission_type_id, discharge_disposition_id, admission_source_id, max_glu_serum, A1Cresult, insulin, metformin, change, diabetesMed
+
+3. MODEL PERFORMANCE COMPARISON (PATIENT-GROUPED TEST SET)
+   Model                    Accuracy  Precision     Recall   F1-score    ROC-AUC
+   --------------------------------------------------------------------------
+   Logistic Regression        0.6710     0.1796     0.5326     0.2687     0.6581
+   Random Forest              0.6939     0.1888     0.5150     0.2763     0.6602
+
+4. DETAILED CLASSIFICATION REPORTS & CONFUSION MATRICES
+
+   --- Logistic Regression ---
+   Confusion Matrix: [[TN=12226, FP=5526], [FN=1062, TP=1210]]
+
+                        precision    recall  f1-score   support
+
+Not Readmitted <30 (0)     0.9201    0.6887    0.7878     17752
+    Readmitted <30 (1)     0.1796    0.5326    0.2687      2272
+
+              accuracy                         0.6710     20024
+             macro avg     0.5499    0.6106    0.5282     20024
+          weighted avg     0.8361    0.6710    0.7289     20024
+
+
+   --- Random Forest ---
+   Confusion Matrix: [[TN=12725, FP=5027], [FN=1102, TP=1170]]
+
+                        precision    recall  f1-score   support
+
+Not Readmitted <30 (0)     0.9203    0.7168    0.8059     17752
+    Readmitted <30 (1)     0.1888    0.5150    0.2763      2272
+
+              accuracy                         0.6939     20024
+             macro avg     0.5546    0.6159    0.5411     20024
+          weighted avg     0.8373    0.6939    0.7458     20024
+
+5. SELECTED MODEL & RATIONALE
+   Selected Model: Random Forest
+   Reason: Under the patient-grouped split, Random Forest achieved the highest minority-class F1-score (0.2763), precision (0.1888), and accuracy (0.6939). Note that Logistic Regression achieved slightly higher recall at the default 0.50 threshold, while Random Forest achieved better overall F1-score, ROC-AUC, and precision.
+
+6. TOP 10 INFLUENTIAL FEATURES (RANDOM FOREST)
+    1. number_inpatient                                 Importance=0.2122 | Number of inpatient hospital visits in the preceding year; repeated prior admissions strongly indicate chronic instability and higher 30-day readmission risk.
+    2. num_medications                                  Importance=0.0651 | Total distinct medications administered during the stay; higher counts reflect clinical complexity and greater risk of post-discharge regimen confusion or adverse events.
+    3. discharge_disposition_id=1 (Discharged to home)  Importance=0.0649 | Where the patient was discharged (e.g., home, skilled nursing facility, rehabilitation, or home health service), which strongly shapes post-discharge recovery support.
+    4. num_lab_procedures                               Importance=0.0644 | Number of laboratory tests performed during the hospital encounter, serving as a proxy for diagnostic workup intensity and illness acuity.
+    5. time_in_hospital                                 Importance=0.0551 | Length of hospital stay in days; longer stays generally reflect more severe acute illness or slower clinical stabilization.
+    6. number_diagnoses                                 Importance=0.0503 | Number of diagnoses documented for the encounter; multimorbidity increases post-discharge vulnerability.
+    7. number_emergency                                 Importance=0.0449 | Number of emergency department visits in the preceding year, capturing acute care utilization patterns.
+    8. discharge_disposition_id=22 (Discharged/transferred to another r...) Importance=0.0363 | Where the patient was discharged (e.g., home, skilled nursing facility, rehabilitation, or home health service), which strongly shapes post-discharge recovery support.
+    9. num_procedures                                   Importance=0.0308 | Number of non-laboratory clinical procedures performed during the encounter.
+   10. number_outpatient                                Importance=0.0240 | Number of outpatient visits in the preceding year, reflecting ongoing ambulatory care engagement.
+
+7. PROBABILITY CALIBRATION EVALUATION
+   Naive Prevalence Baseline Brier Score: 0.1006 (Observed <30 Rate: 0.1135)
+   Estimator                             Brier      ECE   MeanProb  Calibrated?
+   --------------------------------------------------------------------------
+   Logistic Regression (Balanced, Raw)   0.2264   0.3539     0.4674 No (Overpredicts)
+   Random Forest (Balanced, Raw)        0.2110   0.3354     0.4489 No (Overpredicts)
+   Random Forest (Platt Calibrated)     0.0969   0.0054     0.1131          Yes
+
+   Calibration Finding: Raw probabilities from class_weight='balanced' models are
+   systematically shifted upward (~0.45-0.47 mean vs 0.1116 true <30 prevalence)
+   and must NOT be interpreted as true clinical probabilities. Post-hoc Platt
+   (sigmoid) calibration via patient-grouped 3-fold CV on the training set
+   substantially improves calibration (saved to model/calibrated_model.pkl).
+============================================================================
